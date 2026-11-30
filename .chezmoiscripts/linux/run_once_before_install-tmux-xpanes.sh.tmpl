@@ -1,0 +1,12 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+
+if ! command -v xpanes >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/xpanes" ]; then
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL "https://raw.githubusercontent.com/greymd/tmux-xpanes/v4.2.0/bin/xpanes" \
+    -o "$HOME/.local/bin/xpanes"
+  chmod +x "$HOME/.local/bin/xpanes"
+  ln -sf "$HOME/.local/bin/xpanes" "$HOME/.local/bin/tmux-xpanes"
+fi
+{{ end -}}
