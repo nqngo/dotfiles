@@ -1,0 +1,30 @@
+{{- if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
+#!/usr/bin/env bash
+set -euo pipefail
+
+WIN_USERPROFILE=$(powershell.exe -NoProfile -NonInteractive -Command '$env:USERPROFILE' 2>/dev/null | tr -d '\r' || true)
+if [ -z "$WIN_USERPROFILE" ]; then
+    exit 0
+fi
+
+WIN_SSH_CONFIG="$(wslpath "$WIN_USERPROFILE")/.ssh/config"
+if [ ! -e "$WIN_SSH_CONFIG" ]; then
+    exit 0
+fi
+
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+
+if [ ! -L "$HOME/.ssh/config" ] || [ "$(readlink "$HOME/.ssh/config")" != "$WIN_SSH_CONFIG" ]; then
+    ln -sfn "$WIN_SSH_CONFIG" "$HOME/.ssh/config"
+fi
+
+if mount | grep -qE 'on /mnt/c .*metadata'; then
+    CURRENT_PERM=$(stat -c '%a' "$WIN_SSH_CONFIG")
+    if [ "$CURRENT_PERM" != "600" ]; then
+        chmod 600 "$WIN_SSH_CONFIG"
+    fi
+else
+    echo "Warning: /mnt/c is not mounted with 'metadata'. Run 'wsl --shutdown' from PowerShell, then re-run 'chezmoi apply' so ~/.ssh/config can be set to 0600."
+fi
+{{- end }}
