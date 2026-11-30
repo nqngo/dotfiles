@@ -1,0 +1,12 @@
+{{ if eq .chezmoi.os "linux" -}}
+{{- $tag := (gitHubLatestRelease "greymd/tmux-xpanes").TagName -}}
+#!/bin/sh
+set -eu
+
+# tmux-xpanes latest release: {{ $tag }}
+mkdir -p "$HOME/.local/bin"
+curl -fsSL "https://raw.githubusercontent.com/greymd/tmux-xpanes/{{ $tag }}/bin/xpanes" \
+  -o "$HOME/.local/bin/xpanes"
+chmod +x "$HOME/.local/bin/xpanes"
+ln -sf "$HOME/.local/bin/xpanes" "$HOME/.local/bin/tmux-xpanes"
+{{ end -}}
