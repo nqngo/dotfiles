@@ -27,6 +27,9 @@ elif command -v batcat >/dev/null 2>&1; then
   alias cat='batcat'
 fi
 
+# Sync local ~/.ssh/config edits back to 1Password
+alias sync-ssh-config='op document edit "ssh-config" "$(readlink -f ~/.ssh/config)" --vault "Automata" --file-name "config"'
+
 {{- if eq .chezmoi.os "linux" }}
 {{ if (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
 # WSL 1Password ssh-agent forwarding

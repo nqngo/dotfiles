@@ -10,3 +10,6 @@ OneDrive
 Documents
 AppData
 {{- end }}
+{{- if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
+.ssh/config
+{{- end }}
