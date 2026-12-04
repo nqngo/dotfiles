@@ -35,5 +35,7 @@ alias sync-ssh-config='op document edit "ssh-config" "$(readlink -f ~/.ssh/confi
 # WSL 1Password ssh-agent forwarding
 alias ssh='ssh.exe'
 alias ssh-add='ssh-add.exe'
+alias scp='scp -S ssh.exe'
+alias sftp='sftp -S ssh.exe'
 {{- end -}}
 {{- end }}
