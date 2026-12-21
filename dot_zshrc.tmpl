@@ -49,6 +49,14 @@ fi
 
 # Add bash_aliases
 source $HOME/.bash_aliases
+{{- if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
+{{- $winBrowser := output "powershell.exe" "-NoProfile" "-NonInteractive" "-Command" "$progId = (Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice').ProgId; $cmd = (Get-ItemProperty \"Registry::HKEY_CLASSES_ROOT\\$progId\\shell\\open\\command\").'(default)'; if ($cmd -match '^\"([^\"]+)\"') { $matches[1] } else { ($cmd -split ' ')[0] }" | trim }}
+{{- if $winBrowser }}
+
+# Point slackcli at the Windows default browser (resolved at chezmoi apply time)
+export SLACKCLI_BROWSER={{ output "wslpath" $winBrowser | trim | quote }}
+{{- end }}
+{{- end }}
 
 {{ template "zsh_starship.tmpl" }}
 
