@@ -1,0 +1,31 @@
+{{ if eq .chezmoi.os "windows" -}}
+#!/usr/bin/env pwsh
+$ErrorActionPreference = "Stop"
+
+$fontDir = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\Fonts"
+$regPath = "HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts"
+$baseUrl = "https://raw.githubusercontent.com/google/fonts/main/ufl/ubuntumono"
+
+$fonts = @(
+    @{ File = "UbuntuMono-Regular.ttf";    Name = "Ubuntu Mono (TrueType)" }
+    @{ File = "UbuntuMono-Bold.ttf";       Name = "Ubuntu Mono Bold (TrueType)" }
+    @{ File = "UbuntuMono-Italic.ttf";     Name = "Ubuntu Mono Italic (TrueType)" }
+    @{ File = "UbuntuMono-BoldItalic.ttf"; Name = "Ubuntu Mono Bold Italic (TrueType)" }
+)
+
+if (-not (Test-Path $fontDir)) {
+    New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
+}
+
+foreach ($font in $fonts) {
+    $destPath = Join-Path $fontDir $font.File
+    if (-not (Test-Path $destPath)) {
+        Write-Output "Downloading $($font.File)..."
+        Invoke-WebRequest -Uri "$baseUrl/$($font.File)" -OutFile $destPath
+    }
+    New-ItemProperty -Path $regPath -Name $font.Name -Value $destPath -PropertyType String -Force | Out-Null
+    Write-Output "Registered $($font.Name)"
+}
+
+Write-Output "Ubuntu Mono installed. Restart Windows Terminal and select 'Ubuntu Mono' in your profile font settings."
+{{ end -}}
