@@ -1,0 +1,12 @@
+{{ if and (eq .chezmoi.os "linux") (eq .location "work") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v twg >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/twg" ]; then
+  ARGS=(--skip-login --yes)
+  if command -v agy >/dev/null 2>&1 || [ -x "$HOME/.local/bin/agy" ]; then
+    ARGS+=(--plugin antigravity)
+  fi
+  PATH="$HOME/.local/bin:$PATH" bash <(curl -fsSL --retry 2 https://teamwork-graph.atlassian.com/cli/install) "${ARGS[@]}"
+fi
+{{ end -}}
