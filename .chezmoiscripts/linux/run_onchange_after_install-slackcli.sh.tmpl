@@ -1,0 +1,22 @@
+{{ if and (eq .chezmoi.os "linux") (eq .location "work") -}}
+{{- $tag := (gitHubLatestRelease "shaharia-lab/slackcli").TagName -}}
+{{- $asset := "slackcli-linux" -}}
+{{- if eq .chezmoi.arch "arm64" -}}
+{{- $asset = "slackcli-linux-arm64" -}}
+{{- end -}}
+#!/bin/sh
+set -eu
+
+# slackcli latest release: {{ $tag }} ({{ $asset }})
+BASE_URL="https://github.com/shaharia-lab/slackcli/releases/download/{{ $tag }}"
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+curl -fsSL "${BASE_URL}/{{ $asset }}" -o "${TMP_DIR}/{{ $asset }}"
+curl -fsSL "${BASE_URL}/checksums.txt" -o "${TMP_DIR}/checksums.txt"
+
+(cd "$TMP_DIR" && grep "  {{ $asset }}$" checksums.txt | sha256sum -c -)
+
+mkdir -p "$HOME/.local/bin"
+install -m 0755 "${TMP_DIR}/{{ $asset }}" "$HOME/.local/bin/slackcli"
+{{ end -}}
