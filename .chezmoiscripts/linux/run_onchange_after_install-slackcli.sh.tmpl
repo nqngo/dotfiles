@@ -1,4 +1,4 @@
-{{ if and (eq .chezmoi.os "linux") (eq .location "work") -}}
+{{ if eq .chezmoi.os "linux" -}}
 {{- $tag := (gitHubLatestRelease "shaharia-lab/slackcli").TagName -}}
 {{- $asset := "slackcli-linux" -}}
 {{- if eq .chezmoi.arch "arm64" -}}
